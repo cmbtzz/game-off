@@ -29,6 +29,7 @@ public sealed class ProjectionSeamDemo : MonoBehaviour
     private PaperFigure figure;
     private RoomFlow room;
     private CourtHud hud;
+    private PostalStory story;
     private readonly CourtInput input = new CourtInput();
 
     private void Awake()
@@ -40,6 +41,7 @@ public sealed class ProjectionSeamDemo : MonoBehaviour
             return;
         }
 
+        story = GetComponent<PostalStory>();
         motor = new PlayerMotor(transform, platformA, platformB, seams);
         rig = new CameraRig(view, transform, playerBody);
         figure = new PaperFigure(playerBody, leftHip, rightHip);
@@ -92,6 +94,7 @@ public sealed class ProjectionSeamDemo : MonoBehaviour
         float walked = motor.Walk(step, view, seamTolerance);
         if (rig.InOrtho) figure.Walk(walked);
         room.CheckGoal(rig.InPerspective, rig.InOrtho, motor.CurrentPlatform, motor.Foot);
+        story?.Observe(rig.InOrtho, surveySeal && surveySeal.Collected, room.Complete, motor.CurrentPlatform);
     }
 
     private void ResetDemo()
@@ -101,11 +104,13 @@ public sealed class ProjectionSeamDemo : MonoBehaviour
         rig.Reset(orthographicSize);
         figure.Reset();
         room.Reset();
+        story?.Restart();
         input.IgnoreNextLook();
     }
 
     private void OnGUI()
     {
+        story?.Draw();
         hud?.Draw(chapterTitle, routeHint, input.Captured, seamTolerance);
     }
 }

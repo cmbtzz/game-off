@@ -258,6 +258,11 @@ public static class CourtInputVerification
         foreach (var k in FreezeDock(ferry, source * 4)) yield return k;
         foreach (var k in CrossArrow(source * 5, true)) yield return k;
         Check(Foot.z > 8, "rider boarded at the departure dock");
+        if (Chapter == "LastImpression" && direction < 0)
+        {
+            Check(GameObject.Find("Postmaster with suitcase").transform.parent.name == "Passenger berth", "postmaster boards the return ferry");
+            Snapshot("ReturnPassenger");
+        }
         float local = Foot.x - ferry.Offset;
         foreach (var k in FreezeDock(ferry, direction * 4)) yield return k;
         Check(Mathf.Abs(Foot.x - ferry.Offset - local) < .03f, "rider travelled to opposite dock");
@@ -276,7 +281,13 @@ public static class CourtInputVerification
             var seal = UnityEngine.Object.FindFirstObjectByType<SurveySeal>();
             foreach (var k in Go(5, -.65f)) yield return k;
             Check(seal.Collected, "final east station gives the blind impression");
+            var clerk = GameObject.Find("Postmaster with suitcase").transform;
+            Check(clerk.parent.name == "Clerk at east bank", "postmaster waits at the ticket window");
+            Snapshot("EastTicketWindow");
             foreach (var k in Ride(ferry, -1)) yield return k;
+            Check(clerk.parent.name == "Passenger at west bank", "postmaster arrives on the west bank");
+            foreach (var k in Go(-5, -.65f)) yield return k;
+            Snapshot("PostalHomecoming");
             foreach (var k in FinishAt(-5, -.65f)) yield return k;
         }
         else
@@ -292,8 +303,11 @@ public static class CourtInputVerification
         foreach (var k in SetView(false)) yield return k;
         foreach (var k in Go(2.6f, 10.95f)) yield return k;
         Check(seal.BlindEmboss && !seal.Collected, "perspective cannot read the blind die");
+        Check(!GameObject.Find("Revealed writing"), "letter stays blank in perspective");
         foreach (var k in SetView(true)) yield return k;
         Check(seal.Collected, "orthographic exposure reveals the impression underfoot");
+        Check(GameObject.Find("Revealed writing"), "orthographic view exposes the letter on the easel");
+        Snapshot("EmbossedLetter");
         foreach (var k in CrossArrow(3, false)) yield return k;
         foreach (var k in FinishAt(5, -.6f)) yield return k;
     }
@@ -337,6 +351,7 @@ public static class CourtInputVerification
         foreach (var k in Hold(1, Key.R)) yield return k;
         Check(Chapter == "Demo" && !View.orthographic, "First Court starts in perspective");
         Vector3 start = Foot;
+        Snapshot("FirstCourtPostbox");
         foreach (var k in Hold(1, Key.Escape)) yield return k;
         foreach (var k in Hold(8, Key.W)) yield return k;
         Check(Foot == start, "Esc suspends movement");
@@ -438,6 +453,7 @@ public static class CourtInputVerification
         Check(Mathf.Approximately(Foot.y, 0), "old angle refuses right door");
         foreach (var k in Hold(5, Key.F, Key.S)) yield return k;
         Check(Mathf.Approximately(Foot.y, 4), "backwards crossing lands on C");
+        Snapshot("HarbourClock");
         foreach (var k in Go(7,0)) yield return k;
         foreach (var k in ShiftAndSettle(Key.LeftShift)) yield return k;
         foreach (var k in Hold(1, Key.Enter)) yield return k;
