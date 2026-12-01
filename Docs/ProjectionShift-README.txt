@@ -1,5 +1,5 @@
 Projection Shift / 投影坍缩
-东岸还有人 · Windows x64 • v0.7.0 • 2026-12-01
+东岸还有人 · Windows x64 • v0.7.1 • 2026-12-01
 
 解压整个文件夹后运行 ProjectionShift.exe。
 请保留同目录的 ProjectionShift_Data、UnityPlayer.dll 和其他运行文件。
