@@ -1,30 +1,50 @@
-Projection Shift / 投影坍缩
-东岸还有人 · Windows x64 • v0.7.2 • 2026-12-02
+Projection Shift
+Someone on the East Bank
+Windows x64 | v0.7.3 | December 2, 2026
 
-解压整个文件夹后运行 ProjectionShift.exe。
-请保留同目录的 ProjectionShift_Data、UnityPlayer.dll 和其他运行文件。
+Extract the entire ZIP, then run ProjectionShift.exe. Keep ProjectionShift_Data, UnityPlayer.dll, and the other files beside the executable.
 
-停航三年后，西岸收到一封迟到的信。沿十座庭院追查寄信人。每关站入终点环恢复透视，阅读物证后按 Enter 继续。按 Shift 把纵深压平，调整视角，
-使脚下的粗墨沿和对岸的墨沿重合。迈过接缝，再切回透视就能看到实际落点。
-圆盘上可以自由走动、转身。离开圆盘会收起换关提示，回来后可再按 Enter。
+Three years after the ferry stopped running, a letter arrives at the West Bank post office. Follow its postmark through ten courts to find the sender.
 
-WASD 移动，鼠标转动视角。左、右 Shift 均可切换投影。
-站在墨沿对应的横向区间时，按住 F 可辅助对齐。跨线需要自己迈步。
-R 重开当前庭院。在符合条件的圆盘上按 Enter 继续，末关按 Enter 从第一关重玩。
-Esc 释放鼠标并暂停操作。单击游戏画面继续，或在释放状态按 Q 退出。
+Controls
 
-First Court / 初见庭院     学习跨缝，走入对岸的圆环。
-Broken Gallery / 断墨廊   沿宽平台找到一小段粗墨线。
-Register Press / 套准印房   在透视中观察滑台，指针进入两道刻线时按 Shift 定格。定早可切回透视重试。
+WASD to move. Move the mouse to look around.
+Press either Shift key to switch between perspective and orthographic view.
+Stand at an inked edge and line it up with the edge across the gap. Hold F for help aiming, then walk across in orthographic view.
+Press R to restart the current court.
+Once you have what the court requires, stand inside the exit ring in perspective to read the evidence. You can still look around or walk away. Press Enter while inside the ring to continue. On the final ring, Enter takes you back to the first court.
+Press Esc to release the mouse and pause movement. Click the game to resume, or press Q while the mouse is free to quit.
 
-Bell Tower / 回望钟楼     长廊的两扇门通往不同平台。朝远处观察时可以按 S 向后跨线。
-Seal Circuit / 回印院     依地面箭头绕行，在菱形印台恢复透视取印，再返回出发处圆环。
+Field notes
 
-Fork Archive / 分卷书库     西侧书架藏印，东侧拱门交卷，两翼之间须折返中央长台。
-Ferry Exchange / 双埠渡台   西侧定格登船，透视乘船，东侧定格后换另一条墨沿下船。
-Blind Emboss / 盲压印室     远台摆着三枚印模。在正交视野辨认凸印并踩上它。
-Counterproof / 反校闸庭     分拣台的东闸上锁。先去西站取印，再回分拣台走东闸。
-Last Impression / 合印总台   乘渡台去东岸取正交印，再搭回程船，把印带回西岸起点环。
+1. First Court
+Cross the seam and reach the mailbox on the far platform.
 
-纸艺角色、建筑网格、墨线着色器和材质沿用本项目现有 Demo（Assets/Demo）。
-引擎为 Unity 6000.3.8f1，渲染使用 Universal Render Pipeline。
+2. Broken Gallery
+Search the wide ledge for a short stretch of dark ink.
+
+3. Register Press
+Watch the carriage in perspective. When its pointer is between the marks, press Shift to hold it. Return to perspective to try again.
+
+4. Bell Tower
+The two arches lead to different platforms. Keep the far edge in sight and walk backward to cross the second seam.
+
+5. Seal Circuit
+Follow the floor arrows. Stand on the diamond plinth in perspective to collect the seal, then bring it back to the starting ring.
+
+6. Fork Archive
+Find the seal in the western stacks. Return by the central balcony and deliver it beneath the eastern arch.
+
+7. Ferry Exchange
+Hold the ferry at the west dock to board. Ride east in perspective, then hold it again and step off at the other gangway.
+
+8. Blind Emboss
+Compare the three dies in orthographic view. Step onto the one that reveals the impression.
+
+9. Counterproof
+The eastern shutter is locked. Take the seal from the western station and return to the sorting hall to open the gate.
+
+10. Last Impression
+Cross to the East Bank, collect the impression in orthographic view, and bring the postmaster home to the West Bank ring.
+
+The paper figures, architectural meshes, materials, and ink shaders come from the project's original demo. Built with Unity 6000.3.8f1 and the Universal Render Pipeline.
