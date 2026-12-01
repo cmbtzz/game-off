@@ -53,7 +53,10 @@ public sealed class ProjectionSeamDemo : MonoBehaviour
         Debug.Log($"Projection Shift loaded {gameObject.scene.name} ({motor.PairCount} seam pairs).", this);
     }
 
-    private void Start() => input.Capture();
+    private void Start()
+    {
+        if (Application.platform != RuntimePlatform.WebGLPlayer) input.Capture();
+    }
     private void OnDisable() => input.Release();
 
     private void OnApplicationFocus(bool focused)

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <style>
+    html, body, canvas { width: 100%; height: 100%; margin: 0; }
+    body { background: #161616; color: white; font: 16px system-ui, sans-serif; }
+    canvas { display: block; }
+    #status { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+    #status[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="court" tabindex="0" aria-label="Projection Shift game"></canvas>
+  <div id="status" role="status">Loading Projection Shift…</div>
+  <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+  <script>
+    const statusText = document.getElementById("status");
+    createUnityInstance(document.getElementById("court"), {
+      dataUrl: "Build/{{{ DATA_FILENAME }}}",
+      frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+      codeUrl: "Build/{{{ CODE_FILENAME }}}",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}}
+    }, progress => {
+      statusText.textContent = "Loading Projection Shift… " + Math.round(100 * progress) + "%";
+    }).then(() => { statusText.hidden = true; })
+      .catch(error => { statusText.textContent = "Unable to start the game. " + error; });
+  </script>
+</body>
+</html>

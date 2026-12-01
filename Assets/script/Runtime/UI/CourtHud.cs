@@ -60,7 +60,8 @@ internal sealed class CourtHud
             return;
 
         float textWidth = Mathf.Max(1f, width - 24f);
-        string controls = !mouseCaptured ? "Click to resume   ·   Q Quit"
+        string resumeHint = Application.platform == RuntimePlatform.WebGLPlayer ? "Click to resume" : "Click to resume   ·   Q Quit";
+        string controls = !mouseCaptured ? resumeHint
             : "WASD Move   ·   Mouse Look   ·   Shift View   ·   F Align   ·   R Reset   ·   Esc Mouse";
         float hintHeight = labelStyle.CalcHeight(new GUIContent(objective), textWidth);
         float keysHeight = labelStyle.CalcHeight(new GUIContent(controls), textWidth);

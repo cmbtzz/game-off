@@ -44,7 +44,7 @@ internal sealed class CourtInput
         Mouse mouse = Mouse.current;
         if (!Captured)
         {
-            if (keys.qKey.wasPressedThisFrame) Application.Quit();
+            if (Application.platform != RuntimePlatform.WebGLPlayer && keys.qKey.wasPressedThisFrame) Application.Quit();
             if (mouse != null && mouse.leftButton.wasPressedThisFrame) Capture();
             return false;
         }
