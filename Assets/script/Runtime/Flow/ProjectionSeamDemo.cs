@@ -70,12 +70,6 @@ public sealed class ProjectionSeamDemo : MonoBehaviour
             return;
         }
 
-        if (room.Complete)
-        {
-            if (input.ContinuePressed)
-                room.Advance();
-            return;
-        }
         if (input.AlignHeld)
         {
             if (motor.SelectEdge(motor.Foot.x, out InkEdge source, out InkEdge target))
@@ -94,7 +88,8 @@ public sealed class ProjectionSeamDemo : MonoBehaviour
         float walked = motor.Walk(step, view, seamTolerance);
         if (rig.InOrtho) figure.Walk(walked);
         room.CheckGoal(rig.InPerspective, rig.InOrtho, motor.CurrentPlatform, motor.Foot);
-        story?.Observe(rig.InOrtho, surveySeal && surveySeal.Collected, room.Complete, motor.CurrentPlatform);
+        story?.Observe(rig.InOrtho, surveySeal && surveySeal.Collected, motor.CurrentPlatform);
+        if (input.ContinuePressed) room.Advance();
     }
 
     private void ResetDemo()
@@ -110,7 +105,7 @@ public sealed class ProjectionSeamDemo : MonoBehaviour
 
     private void OnGUI()
     {
-        story?.Draw();
+        story?.Draw(room != null && room.CanAdvance);
         hud?.Draw(chapterTitle, routeHint, input.Captured, seamTolerance);
     }
 }

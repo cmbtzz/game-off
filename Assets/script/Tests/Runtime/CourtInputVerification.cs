@@ -288,6 +288,10 @@ public static class CourtInputVerification
             Check(clerk.parent.name == "Passenger at west bank", "postmaster arrives on the west bank");
             foreach (var k in Go(-5, -.65f)) yield return k;
             Snapshot("PostalHomecoming");
+            foreach (var k in SetView(false)) yield return k;
+            foreach (var k in Go(-5, 1.15f)) yield return k;
+            foreach (var k in Continue()) yield return k;
+            Check(Chapter == "LastImpression", "leaving the final ring cancels replay");
             foreach (var k in FinishAt(-5, -.65f)) yield return k;
         }
         else
@@ -402,10 +406,18 @@ public static class CourtInputVerification
         Check(View.orthographic, "unfinished return on the ring can be reversed");
         foreach (var k in ShiftAndSettle(Key.RightShift)) yield return k;
         Vector3 ending = Foot;
-        foreach (var k in Hold(8, Key.W)) yield return k;
-        Check(Foot == ending, "completion freezes movement");
+        foreach (var k in Hold(12)) yield return k;
+        Check(Chapter == "Demo", "waiting on an eligible ring does not advance");
+        float ringYaw = Player.transform.eulerAngles.y;
+        InputSystem.QueueDeltaStateEvent(mouse.delta, new Vector2(100, 0));
+        yield return Keys();
+        Check(Mathf.Abs(Mathf.DeltaAngle(ringYaw, Player.transform.eulerAngles.y)) > 3, "mouse look remains active on the ring");
+        foreach (var k in Go(-2, 11.4f)) yield return k;
+        foreach (var k in Continue()) yield return k;
+        Check(Chapter == "Demo" && Vector3.Distance(Foot, ending) > 1.5f, "walking off cancels Enter");
+        foreach (var k in Go(-2, 9.5f)) yield return k;
         foreach (var k in Hold(1, Key.R)) yield return k;
-        Check(Foot == start && !View.orthographic, "R from completion restores spawn and view");
+        Check(Foot == start && !View.orthographic, "R from the exit ring restores spawn and view");
         foreach (var k in Hold(31, Key.F, Key.W, Key.LeftShift)) yield return k;
         foreach (var k in Go(-2, 9.5f)) yield return k;
         foreach (var k in ShiftAndSettle(Key.LeftShift)) yield return k;

@@ -27,7 +27,7 @@ public sealed class PostalStory : MonoBehaviour
         PlacePostmaster(eastWindow);
     }
 
-    internal void Observe(bool flat, bool collected, bool complete, BoxCollider platform)
+    internal void Observe(bool flat, bool collected, BoxCollider platform)
     {
         if (impression && impression.activeSelf != flat) impression.SetActive(flat);
         if (collected && !collectedLastFrame && encounter) Show(encounter, 7f);
@@ -39,7 +39,6 @@ public sealed class PostalStory : MonoBehaviour
             if (metPostmaster)
                 PlacePostmaster(platform == westBank ? westPier : platform == ferryDeck ? ferrySeat : eastWindow);
         }
-        if (complete) Show(receipt, float.PositiveInfinity);
     }
 
     private void PlacePostmaster(Transform anchor)
@@ -55,13 +54,14 @@ public sealed class PostalStory : MonoBehaviour
         displayUntil = Time.time + duration;
     }
 
-    internal void Draw()
+    internal void Draw(bool canAdvance)
     {
-        if (!paper || Time.time > displayUntil) return;
+        var sheet = canAdvance ? receipt : (Time.time <= displayUntil ? paper : null);
+        if (!sheet) return;
         float width = Mathf.Min(Screen.width * .66f, Screen.height * .88f, 690f);
-        float height = width * paper.height / paper.width;
+        float height = width * sheet.height / sheet.width;
         // Leave the controls and the platform directly beneath the player visible.
         var area = new Rect(Screen.width - width - 14f, Screen.height - height - 60f, width, height);
-        GUI.DrawTexture(area, paper, ScaleMode.ScaleToFit);
+        GUI.DrawTexture(area, sheet, ScaleMode.ScaleToFit);
     }
 }

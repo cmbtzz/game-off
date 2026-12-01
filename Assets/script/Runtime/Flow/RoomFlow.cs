@@ -8,7 +8,7 @@ internal sealed class RoomFlow
     private readonly Scene scene;
     public BoxCollider GoalPlatform { get; }
     public SurveySeal Seal { get; }
-    public bool Complete { get; private set; }
+    public bool CanAdvance { get; private set; }
     public bool LastChapter => scene.buildIndex == SceneManager.sceneCountInBuildSettings - 1;
 
     public RoomFlow(Scene scene, Transform goal, BoxCollider goalPlatform, GameObject finishStroke, SurveySeal seal)
@@ -30,22 +30,19 @@ internal sealed class RoomFlow
     public void CheckGoal(bool inPerspective, bool inOrtho, BoxCollider support, Vector3 foot)
     {
         if (Seal) Seal.Observe(inPerspective, inOrtho, support, foot);
-        if (inPerspective && (!Seal || Seal.Collected) && StandingOnGoal(support, foot))
-        {
-            Complete = true;
-            if (finishStroke) finishStroke.SetActive(true);
-        }
+        CanAdvance = inPerspective && (!Seal || Seal.Collected) && StandingOnGoal(support, foot);
+        if (finishStroke && finishStroke.activeSelf != CanAdvance) finishStroke.SetActive(CanAdvance);
     }
 
     public void Reset()
     {
-        Complete = false;
+        CanAdvance = false;
         if (Seal) Seal.Restart();
         if (finishStroke) finishStroke.SetActive(false);
     }
 
     public void Advance()
     {
-        if (Complete) SceneManager.LoadScene(LastChapter ? 0 : scene.buildIndex + 1);
+        if (CanAdvance) SceneManager.LoadScene(LastChapter ? 0 : scene.buildIndex + 1);
     }
 }

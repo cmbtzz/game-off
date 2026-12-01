@@ -29,8 +29,8 @@ internal sealed class CourtHud
         bool ready = marked && ProjectionGeometry.TryGetEntry(view, seamTolerance, motor.Foot.x, edge, arrival, out _);
         string mode = rig.BetweenViews ? "SHIFTING" : view.orthographic ? "ORTHO" : "PERSPECTIVE";
         string objective;
-        if (room.Complete)
-            objective = room.LastChapter ? "Survey complete. Enter to replay the courts." : "Court complete. Enter to continue.";
+        if (room.CanAdvance)
+            objective = room.LastChapter ? "Press Enter to replay from the first court." : "Press Enter to enter the next court.";
         else if (rig.BetweenViews) objective = rig.TargetOrtho ? "Flattening the court..." : "Restoring perspective...";
         else if (room.Seal && !room.Seal.Collected && room.Seal.Underfoot(motor.CurrentPlatform, motor.Foot))
             objective = room.Seal.BlindEmboss ? "Blind impression underfoot. Flatten the page to reveal it." : "Seal underfoot. Restore perspective to take its impression.";
@@ -40,7 +40,7 @@ internal sealed class CourtHud
             objective = edge.AtStop && arrival.AtStop ? "At this seam's stop. Shift now to hold the landing." : "Wait for this edge's stop, then Shift to hold the landing.";
         else if (register && marked && (!edge.AtStop || !arrival.AtStop))
             objective = "Held outside the brackets. Return to perspective to release the landing.";
-        else if (room.StandingOnGoal(motor.CurrentPlatform, motor.Foot)) objective = "Press Shift to restore perspective and finish.";
+        else if (room.StandingOnGoal(motor.CurrentPlatform, motor.Foot)) objective = "Restore perspective to use the exit ring.";
         else if (motor.CurrentPlatform == room.GoalPlatform && (!room.Seal || room.Seal.Collected)) objective = "Walk onto the target ring.";
         else if (!string.IsNullOrEmpty(routeHint) && (!marked || !rig.InOrtho)) objective = routeHint;
         else if (room.Seal && !marked) objective = "Plain strokes are arrivals. Leave from an arrow.";
@@ -51,7 +51,7 @@ internal sealed class CourtHud
         else if (string.IsNullOrEmpty(routeHint) && !room.Seal && !edge.north && arrival.platform == motor.SpawnPlatform && motor.PairCount > 1)
             objective = "This arch returns to the start. Find the twin arch on your right.";
         else objective = edge.north ? "Seam open. Cross the ink line (W)." : "Seam open. Back across the ink line (S).";
-        if (room.Seal && !room.Complete)
+        if (room.Seal && !room.CanAdvance)
             objective = (room.Seal.Collected ? "SEAL TAKEN / " : room.Seal.BlindEmboss ? "BLIND SEAL / " : "SEAL MISSING / ") + objective;
 
         const int padding = 16;
@@ -61,7 +61,6 @@ internal sealed class CourtHud
 
         float textWidth = Mathf.Max(1f, width - 24f);
         string controls = !mouseCaptured ? "Click to resume   ·   Q Quit"
-            : room.Complete ? "Enter Continue   ·   R Restart court   ·   Esc Release mouse"
             : "WASD Move   ·   Mouse Look   ·   Shift View   ·   F Align   ·   R Reset   ·   Esc Mouse";
         float hintHeight = labelStyle.CalcHeight(new GUIContent(objective), textWidth);
         float keysHeight = labelStyle.CalcHeight(new GUIContent(controls), textWidth);
