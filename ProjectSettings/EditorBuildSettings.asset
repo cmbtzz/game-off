@@ -12,8 +12,29 @@ EditorBuildSettings:
     path: Assets/Demo/BrokenGallery.unity
     guid: fe74993abbc387949977a780f590bf66
   - enabled: 1
+    path: Assets/Demo/RegisterPress.unity
+    guid: 81b527b0dc22e464ab7684b8edd1c344
+  - enabled: 1
     path: Assets/Demo/BellTower.unity
     guid: a676470aa0a1f1d40a23da9d8b2df9cf
+  - enabled: 1
+    path: Assets/Demo/SealCircuit.unity
+    guid: 9c8f37966f34baf49ab223b3bf57e55e
+  - enabled: 1
+    path: Assets/Demo/ForkArchive.unity
+    guid: a951ae97f06901446aba04febec3e222
+  - enabled: 1
+    path: Assets/Demo/FerryExchange.unity
+    guid: 215ef71ed27b91f4f9d371eb03223295
+  - enabled: 1
+    path: Assets/Demo/BlindEmboss.unity
+    guid: b464d607476c154429d45adfd337242a
+  - enabled: 1
+    path: Assets/Demo/Counterproof.unity
+    guid: f3a34271989040e4d85e8eda676278e3
+  - enabled: 1
+    path: Assets/Demo/LastImpression.unity
+    guid: 8926692e115ff594b9ee50207ac591ea
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

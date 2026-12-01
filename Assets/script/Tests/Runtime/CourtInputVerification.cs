@@ -78,7 +78,7 @@ public static class CourtInputVerification
 
     private static void Snapshot(string name)
     {
-        if (!Application.isEditor || Array.IndexOf(Environment.GetCommandLineArgs(), "-courtSnapshots") < 0) return;
+        if (Array.IndexOf(Environment.GetCommandLineArgs(), "-courtSnapshots") < 0) return;
         var camera = View;
         var original = camera.targetTexture;
         var previous = RenderTexture.active;
@@ -91,7 +91,8 @@ public static class CourtInputVerification
             RenderTexture.active = target;
             pixels.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
             pixels.Apply();
-            System.IO.File.WriteAllBytes("Logs/" + name + ".png", pixels.EncodeToPNG());
+            var directory = System.IO.Path.GetDirectoryName(Application.consoleLogPath);
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(directory, name + ".png"), pixels.EncodeToPNG());
         }
         finally
         {
@@ -135,6 +136,185 @@ public static class CourtInputVerification
             yield return Keys(keys.ToArray());
         }
         throw new InvalidOperationException($"Waypoint ({x},{z}) unreachable in {Chapter} at {Foot}");
+    }
+
+    private static IEnumerable<KeyboardState> Continue()
+    {
+        foreach (var k in Hold(1, Key.Enter)) yield return k;
+        foreach (var k in Hold(4)) yield return k;
+    }
+
+    private static IEnumerable<KeyboardState> VerifyPress()
+    {
+        Check(Chapter == "RegisterPress", "gallery continues to the register press");
+        var register = UnityEngine.Object.FindFirstObjectByType<SlidingRegister>();
+        Snapshot("RegisterPressOpening");
+        foreach (var k in Go(0, 1.85f)) yield return k;
+        for (int i = 0; i < 300 && Mathf.Abs(register.Offset) < 2f; i++) yield return Keys();
+        foreach (var k in ShiftAndSettle(Key.LeftShift, Key.F)) yield return k;
+        float held = register.Offset;
+        foreach (var k in Hold(12, Key.F, Key.W)) yield return k;
+        Check(!register.Docked && register.Offset == held && Foot.z < 2.01f, "an early exposure freezes the landing and refuses the seam");
+        foreach (var k in ShiftAndSettle(Key.LeftShift)) yield return k;
+        for (int i = 0; i < 300 && Mathf.Abs(register.Offset) > .32f; i++) yield return Keys();
+        foreach (var k in ShiftAndSettle(Key.LeftShift, Key.F)) yield return k;
+        foreach (var k in Hold(6, Key.W)) yield return k;
+        Check(register.Docked && Foot.z > 8, "timed exposure enables the crossing");
+        Snapshot("RegisterPressHeld");
+        foreach (var k in ShiftAndSettle(Key.LeftShift)) yield return k;
+        float offset = register.Offset, localX = Foot.x - offset;
+        foreach (var k in Hold(15)) yield return k;
+        Check(Mathf.Abs(register.Offset - offset) > .4f && Mathf.Abs(Foot.x - register.Offset - localX) < .02f,
+            "unfreezing carries the rider with the landing");
+        foreach (var k in ShiftAndSettle(Key.LeftShift)) yield return k;
+        foreach (var k in Go(register.Offset, 10.7f)) yield return k;
+        foreach (var k in ShiftAndSettle(Key.LeftShift)) yield return k;
+        foreach (var k in Continue()) yield return k;
+    }
+
+    private static IEnumerable<KeyboardState> CrossArrow(float x, bool north)
+    {
+        foreach (var k in Go(x, north ? 1.8f : 8.22f)) yield return k;
+        if (!View.orthographic)
+            foreach (var k in ShiftAndSettle(Key.LeftShift)) yield return k;
+        foreach (var k in Hold(1, Key.F)) yield return k;
+        foreach (var k in Hold(7, north ? Key.W : Key.S)) yield return k;
+    }
+
+    private static IEnumerable<KeyboardState> VerifyCircuit()
+    {
+        Check(Chapter == "SealCircuit", "tower continues to the seal circuit");
+        var seal = UnityEngine.Object.FindFirstObjectByType<SurveySeal>();
+        Snapshot("SealCircuitOpening");
+        foreach (var k in Continue()) yield return k;
+        Check(Chapter == "SealCircuit" && !seal.Collected, "empty return ring cannot end the survey");
+        for (int attempt = 0; attempt < 2; attempt++)
+        {
+            foreach (var k in CrossArrow(-5, true)) yield return k;
+            foreach (var k in Hold(16, Key.S)) yield return k;
+            Check(Foot.z >= 8f, "arrival stroke refuses backtracking");
+            foreach (var k in CrossArrow(-3, false)) yield return k;
+            foreach (var k in Go(4, -.55f)) yield return k;
+            Check(!seal.Collected && Mathf.Abs(Foot.y - 3) < .01f, "flattened seal stays on the plinth");
+            foreach (var k in ShiftAndSettle(Key.LeftShift)) yield return k;
+            Check(seal.Collected, "perspective takes the impression");
+            if (attempt == 0)
+            {
+                foreach (var k in Hold(1, Key.R)) yield return k;
+                Check(!seal.Collected && Foot.x == -4 && !View.orthographic, "reset clears the seal and restores dispatch");
+            }
+        }
+        foreach (var k in CrossArrow(5, true)) yield return k;
+        Check(Foot.z > 8 && Foot.x > 1, "seal leaves by the drying racks");
+        foreach (var k in CrossArrow(3, false)) yield return k;
+        Check(Foot.x < -1 && Foot.z < 2, "last arrow leads back to dispatch");
+        foreach (var k in Go(-4, -.55f)) yield return k;
+        foreach (var k in ShiftAndSettle(Key.LeftShift)) yield return k;
+        foreach (var k in Continue()) yield return k;
+    }
+
+    private static IEnumerable<KeyboardState> SetView(bool ortho)
+    {
+        if (View.orthographic != ortho)
+            foreach (var k in ShiftAndSettle(Key.LeftShift)) yield return k;
+    }
+
+    private static IEnumerable<KeyboardState> FinishAt(float x, float z)
+    {
+        foreach (var k in Go(x, z)) yield return k;
+        foreach (var k in SetView(false)) yield return k;
+        foreach (var k in Continue()) yield return k;
+    }
+
+    private static IEnumerable<KeyboardState> VerifyArchive()
+    {
+        Check(Chapter == "ForkArchive", "seal circuit continues to the fork archive");
+        Snapshot("ForkArchive");
+        var seal = UnityEngine.Object.FindFirstObjectByType<SurveySeal>();
+        foreach (var k in CrossArrow(4, true)) yield return k;
+        foreach (var k in FinishAt(4, 10.65f)) yield return k;
+        Check(Chapter == "ForkArchive" && Foot.z > 10 && !seal.Collected, "east arch waits for the west folio");
+        foreach (var k in CrossArrow(4, false)) yield return k;
+        foreach (var k in CrossArrow(-4, true)) yield return k;
+        foreach (var k in Go(-4, 10.65f)) yield return k;
+        foreach (var k in SetView(false)) yield return k;
+        Check(seal.Collected, "archive seal collected in west stacks");
+        foreach (var k in CrossArrow(-4, false)) yield return k;
+        foreach (var k in CrossArrow(4, true)) yield return k;
+        foreach (var k in FinishAt(4, 10.65f)) yield return k;
+    }
+
+    private static IEnumerable<KeyboardState> FreezeDock(SlidingRegister ferry, float stop)
+    {
+        foreach (var k in SetView(false)) yield return k;
+        for (int i = 0; i < 300 && Mathf.Abs(ferry.Offset - stop) > .18f; i++) yield return Keys();
+        foreach (var k in SetView(true)) yield return k;
+        Check(ferry.AtStop(stop) && !ferry.AtStop(-stop), $"ferry exposes only its {stop} stop");
+    }
+
+    private static IEnumerable<KeyboardState> Ride(SlidingRegister ferry, int direction)
+    {
+        int source = -direction;
+        foreach (var k in FreezeDock(ferry, source * 4)) yield return k;
+        foreach (var k in CrossArrow(source * 5, true)) yield return k;
+        Check(Foot.z > 8, "rider boarded at the departure dock");
+        float local = Foot.x - ferry.Offset;
+        foreach (var k in FreezeDock(ferry, direction * 4)) yield return k;
+        Check(Mathf.Abs(Foot.x - ferry.Offset - local) < .03f, "rider travelled to opposite dock");
+        foreach (var k in CrossArrow(ferry.Offset + direction, false)) yield return k;
+        Check(Foot.z < 2 && Mathf.Abs(Foot.x - direction * 5) < 1.2f, "rider leaves through the other gangway");
+    }
+
+    private static IEnumerable<KeyboardState> VerifyFerry(bool final)
+    {
+        Check(Chapter == (final ? "LastImpression" : "FerryExchange"), "entered " + (final ? "final return voyage" : "ferry exchange"));
+        Snapshot(Chapter);
+        var ferry = UnityEngine.Object.FindFirstObjectByType<SlidingRegister>();
+        foreach (var k in Ride(ferry, 1)) yield return k;
+        if (final)
+        {
+            var seal = UnityEngine.Object.FindFirstObjectByType<SurveySeal>();
+            foreach (var k in Go(5, -.65f)) yield return k;
+            Check(seal.Collected, "final east station gives the blind impression");
+            foreach (var k in Ride(ferry, -1)) yield return k;
+            foreach (var k in FinishAt(-5, -.65f)) yield return k;
+        }
+        else
+            foreach (var k in FinishAt(5, -.65f)) yield return k;
+    }
+
+    private static IEnumerable<KeyboardState> VerifyBlindRoom()
+    {
+        Check(Chapter == "BlindEmboss", "ferry leads to the embossing bed");
+        var seal = UnityEngine.Object.FindFirstObjectByType<SurveySeal>();
+        Snapshot("BlindEmboss");
+        foreach (var k in CrossArrow(-2, true)) yield return k;
+        foreach (var k in SetView(false)) yield return k;
+        foreach (var k in Go(2.6f, 10.95f)) yield return k;
+        Check(seal.BlindEmboss && !seal.Collected, "perspective cannot read the blind die");
+        foreach (var k in SetView(true)) yield return k;
+        Check(seal.Collected, "orthographic exposure reveals the impression underfoot");
+        foreach (var k in CrossArrow(3, false)) yield return k;
+        foreach (var k in FinishAt(5, -.6f)) yield return k;
+    }
+
+    private static IEnumerable<KeyboardState> VerifyGate()
+    {
+        Check(Chapter == "Counterproof", "blind emboss leads to the shutter");
+        var seal = UnityEngine.Object.FindFirstObjectByType<SurveySeal>();
+        var gate = GameObject.Find("Locked shutter");
+        foreach (var k in CrossArrow(0, true)) yield return k;
+        foreach (var k in CrossArrow(4, false)) yield return k;
+        Check(Foot.z >= 8 && gate.activeSelf && !seal.Collected, "east shutter blocks an attempted passage");
+        Snapshot("Counterproof");
+        foreach (var k in CrossArrow(-4, false)) yield return k;
+        foreach (var k in Go(-6, -.55f)) yield return k;
+        foreach (var k in SetView(false)) yield return k;
+        Check(seal.Collected && !gate.activeSelf, "west counterseal opens the shutter");
+        foreach (var k in CrossArrow(-6, true)) yield return k;
+        foreach (var k in CrossArrow(4, false)) yield return k;
+        Check(Foot.x > 4 && Foot.z < 2, "unlocked ink leads to the release dock");
+        foreach (var k in FinishAt(6, -.55f)) yield return k;
     }
 
     private static IEnumerator<KeyboardState> Play()
@@ -241,7 +421,8 @@ public static class CourtInputVerification
         foreach (var k in ShiftAndSettle(Key.LeftShift)) yield return k;
         foreach (var k in Hold(1, Key.Enter)) yield return k;
         foreach (var k in Hold(4)) yield return k;
-        Check(Chapter == "BellTower", "Enter loads Bell Tower");
+        foreach (var k in VerifyPress()) yield return k;
+        Check(Chapter == "BellTower", "register press continues to Bell Tower");
         Snapshot("BellTowerPerspective");
         foreach (var k in Hold(1, Key.R)) yield return k;
         Check(Vector3.Distance(Foot, new Vector3(-7,2,0)) < .01f && !View.orthographic, "R restores this chapter");
@@ -261,6 +442,12 @@ public static class CourtInputVerification
         foreach (var k in ShiftAndSettle(Key.LeftShift)) yield return k;
         foreach (var k in Hold(1, Key.Enter)) yield return k;
         foreach (var k in Hold(4)) yield return k;
+        foreach (var k in VerifyCircuit()) yield return k;
+        foreach (var k in VerifyArchive()) yield return k;
+        foreach (var k in VerifyFerry(false)) yield return k;
+        foreach (var k in VerifyBlindRoom()) yield return k;
+        foreach (var k in VerifyGate()) yield return k;
+        foreach (var k in VerifyFerry(true)) yield return k;
         Check(Chapter == "Demo" && !View.orthographic, "ending replays chapter one");
         if (!Application.isEditor)
         {
