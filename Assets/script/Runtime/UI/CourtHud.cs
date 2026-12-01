@@ -30,7 +30,7 @@ internal sealed class CourtHud
         string mode = rig.BetweenViews ? "SHIFTING" : view.orthographic ? "ORTHO" : "PERSPECTIVE";
         string objective;
         if (room.CanAdvance)
-            objective = room.LastChapter ? "Press Enter to replay from the first court." : "Press Enter to enter the next court.";
+            objective = room.LastChapter ? "Press E to play again." : "Press E to continue.";
         else if (rig.BetweenViews) objective = rig.TargetOrtho ? "Flattening the court..." : "Restoring perspective...";
         else if (room.Seal && !room.Seal.Collected && room.Seal.Underfoot(motor.CurrentPlatform, motor.Foot))
             objective = room.Seal.BlindEmboss ? "Blind impression underfoot. Flatten the page to reveal it." : "Seal underfoot. Restore perspective to take its impression.";

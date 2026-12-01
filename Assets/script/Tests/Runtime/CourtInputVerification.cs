@@ -140,7 +140,7 @@ public static class CourtInputVerification
 
     private static IEnumerable<KeyboardState> Continue()
     {
-        foreach (var k in Hold(1, Key.Enter)) yield return k;
+        foreach (var k in Hold(1, Key.E)) yield return k;
         foreach (var k in Hold(4)) yield return k;
     }
 
@@ -394,11 +394,11 @@ public static class CourtInputVerification
         Time.captureDeltaTime = 1f / 30;
         foreach (var k in Hold(12, Key.W)) yield return k;
         foreach (var k in Go(-2, 9.5f)) yield return k;
-        foreach (var k in Hold(1, Key.Enter)) yield return k;
+        foreach (var k in Hold(1, Key.E)) yield return k;
         Check(Chapter == "Demo", "orthographic ring cannot advance");
         yield return Keys(Key.RightShift);
         float departing = View.projectionMatrix.m33;
-        yield return Keys(Key.Enter);
+        yield return Keys(Key.E);
         Check(Chapter == "Demo" && View.projectionMatrix.m33 > 0 && View.projectionMatrix.m33 < departing && departing < 1,
             "return projection interpolates on the goal ring before completion");
         yield return Keys(Key.RightShift);
@@ -408,22 +408,26 @@ public static class CourtInputVerification
         Vector3 ending = Foot;
         foreach (var k in Hold(12)) yield return k;
         Check(Chapter == "Demo", "waiting on an eligible ring does not advance");
+        foreach (var k in Hold(1, Key.Enter)) yield return k;
+        Check(Chapter == "Demo", "main Enter leaves an eligible ring in this court");
+        foreach (var k in Hold(1, Key.NumpadEnter)) yield return k;
+        Check(Chapter == "Demo", "keypad Enter leaves an eligible ring in this court");
         float ringYaw = Player.transform.eulerAngles.y;
         InputSystem.QueueDeltaStateEvent(mouse.delta, new Vector2(100, 0));
         yield return Keys();
         Check(Mathf.Abs(Mathf.DeltaAngle(ringYaw, Player.transform.eulerAngles.y)) > 3, "mouse look remains active on the ring");
         foreach (var k in Go(-2, 11.4f)) yield return k;
         foreach (var k in Continue()) yield return k;
-        Check(Chapter == "Demo" && Vector3.Distance(Foot, ending) > 1.5f, "walking off cancels Enter");
+        Check(Chapter == "Demo" && Vector3.Distance(Foot, ending) > 1.5f, "walking off cancels E");
         foreach (var k in Go(-2, 9.5f)) yield return k;
         foreach (var k in Hold(1, Key.R)) yield return k;
         Check(Foot == start && !View.orthographic, "R from the exit ring restores spawn and view");
         foreach (var k in Hold(31, Key.F, Key.W, Key.LeftShift)) yield return k;
         foreach (var k in Go(-2, 9.5f)) yield return k;
         foreach (var k in ShiftAndSettle(Key.LeftShift)) yield return k;
-        foreach (var k in Hold(1, Key.Enter)) yield return k;
+        foreach (var k in Hold(1, Key.E)) yield return k;
         foreach (var k in Hold(4)) yield return k;
-        Check(Chapter == "BrokenGallery", "Enter loads Broken Gallery");
+        Check(Chapter == "BrokenGallery", "E loads Broken Gallery");
         Snapshot("BrokenGalleryPerspective");
         foreach (float x in new[] { 1.22f, 1.78f, 3.22f, 3.78f })
         {
@@ -446,7 +450,7 @@ public static class CourtInputVerification
         Check(Foot.z > 8, "short ink segment reaches B");
         foreach (var k in Go(3, 11)) yield return k;
         foreach (var k in ShiftAndSettle(Key.LeftShift)) yield return k;
-        foreach (var k in Hold(1, Key.Enter)) yield return k;
+        foreach (var k in Hold(1, Key.E)) yield return k;
         foreach (var k in Hold(4)) yield return k;
         foreach (var k in VerifyPress()) yield return k;
         Check(Chapter == "BellTower", "register press continues to Bell Tower");
@@ -468,7 +472,7 @@ public static class CourtInputVerification
         Snapshot("HarbourClock");
         foreach (var k in Go(7,0)) yield return k;
         foreach (var k in ShiftAndSettle(Key.LeftShift)) yield return k;
-        foreach (var k in Hold(1, Key.Enter)) yield return k;
+        foreach (var k in Hold(1, Key.E)) yield return k;
         foreach (var k in Hold(4)) yield return k;
         foreach (var k in VerifyCircuit()) yield return k;
         foreach (var k in VerifyArchive()) yield return k;

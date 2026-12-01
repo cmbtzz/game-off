@@ -50,7 +50,7 @@ internal sealed class CourtInput
         }
 
         ResetPressed = keys.rKey.wasPressedThisFrame;
-        ContinuePressed = keys.enterKey.wasPressedThisFrame || keys.numpadEnterKey.wasPressedThisFrame;
+        ContinuePressed = keys.eKey.wasPressedThisFrame;
         AlignHeld = keys.fKey.isPressed;
         ShiftPressed = keys.leftShiftKey.wasPressedThisFrame || keys.rightShiftKey.wasPressedThisFrame;
         Look = mouse != null && !ignoreNextLook ? mouse.delta.ReadValue() : Vector2.zero;
